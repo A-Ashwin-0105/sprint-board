@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sprint Board – Real-time collaborative task management. Create boards, assign cards, invite teammates and monitor project activities live." />
+    <title>Sprint Board – Real-Time Collaborative Task Manager</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== LOGIN VIEW ==================== -->
+<div id="login-view" class="view">
+    <div class="login-bg">
+        <div class="login-orb orb-1"></div>
+        <div class="login-orb orb-2"></div>
+        <div class="login-orb orb-3"></div>
+    </div>
+    <div class="login-card glass">
+        <div class="login-logo">
+            <span class="logo-icon">⚡</span>
+            <span class="logo-text">Sprint<strong>Board</strong></span>
+        </div>
+        <h1 class="login-title">Welcome</h1>
+        <p class="login-subtitle">Enter your name to start collaborating in real-time</p>
+
+        <div class="form-group">
+            <label class="form-label" for="login-username">Your Name</label>
+            <input type="text" id="login-username" class="form-input"
+                placeholder="e.g. Alice, Bob, Charlie…"
+                maxlength="50" autocomplete="off" autocapitalize="words" />
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Avatar Color</label>
+            <div class="color-swatches" id="color-swatches"></div>
+        </div>
+
+        <button id="login-btn" class="btn btn-primary btn-full">Enter Sprint Board →</button>
+        <p id="login-error" class="error-text hidden"></p>
+    </div>
+</div>
+
+<!-- ==================== BOARDS VIEW ==================== -->
+<div id="boards-view" class="view hidden">
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Sprint<strong>Board</strong></span>
+            </div>
+            <div class="header-right">
+                <div class="user-pill" id="user-pill">
+                    <div class="avatar sm" id="header-avatar"></div>
+                    <span id="header-username"></span>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="logout-btn">Sign Out</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="boards-main">
+        <div class="boards-header">
+            <div>
+                <h1 class="section-title">Your Boards</h1>
+                <p class="section-subtitle">Select a board or create a new one to start managing tasks</p>
+            </div>
+            <button class="btn btn-primary" id="create-board-btn">+ New Board</button>
+        </div>
+
+        <div class="boards-grid" id="boards-grid">
+            <div class="loading-state">Loading boards…</div>
+        </div>
+
+        <div id="boards-empty" class="empty-state hidden">
+            <div class="empty-icon">📋</div>
+            <h3>No boards yet</h3>
+            <p>Create your first board to start managing tasks</p>
+            <button class="btn btn-primary" id="empty-create-btn">+ Create Board</button>
+        </div>
+    </main>
+</div>
+
+<!-- ==================== BOARD VIEW ==================== -->
+<div id="board-view" class="view hidden">
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="board-nav">
+                <button class="btn btn-ghost btn-sm" id="back-to-boards">← Boards</button>
+                <span class="nav-sep">/</span>
+                <span class="board-name-header" id="board-name-header">Board</span>
+            </div>
+            <div class="header-right">
+                <div class="online-bar" id="online-users-bar"></div>
+                <button class="btn btn-ghost btn-sm" id="share-board-btn" title="Copy invite link">🔗 Share</button>
+                <button class="btn btn-ghost btn-sm" id="toggle-activity-btn">📜 Activity</button>
+                <div class="user-pill">
+                    <div class="avatar sm" id="board-user-avatar"></div>
+                    <span id="board-username"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="board-layout" id="board-layout">
+        <!-- Kanban Columns -->
+        <div class="kanban-area">
+            <div class="kanban-board" id="kanban-board">
+
+                <!-- TO DO -->
+                <div class="column" id="col-todo" data-status="todo">
+                    <div class="column-header">
+                        <div class="col-title-group">
+                            <span class="col-dot" style="background:#60a5fa"></span>
+                            <h2 class="col-title">To Do</h2>
+                            <span class="col-count" id="count-todo">0</span>
+                        </div>
+                        <button class="col-add-btn" data-status="todo" id="add-todo-btn" title="Add task">+</button>
+                    </div>
+                    <div class="task-list" id="list-todo" data-status="todo"></div>
+                </div>
+
+                <!-- DOING -->
+                <div class="column" id="col-doing" data-status="doing">
+                    <div class="column-header">
+                        <div class="col-title-group">
+                            <span class="col-dot" style="background:#f59e0b"></span>
+                            <h2 class="col-title">Doing</h2>
+                            <span class="col-count" id="count-doing">0</span>
+                        </div>
+                        <button class="col-add-btn" data-status="doing" id="add-doing-btn" title="Add task">+</button>
+                    </div>
+                    <div class="task-list" id="list-doing" data-status="doing"></div>
+                </div>
+
+                <!-- DONE -->
+                <div class="column" id="col-done" data-status="done">
+                    <div class="column-header">
+                        <div class="col-title-group">
+                            <span class="col-dot" style="background:#10b981"></span>
+                            <h2 class="col-title">Done</h2>
+                            <span class="col-count" id="count-done">0</span>
+                        </div>
+                        <button class="col-add-btn" data-status="done" id="add-done-btn" title="Add task">+</button>
+                    </div>
+                    <div class="task-list" id="list-done" data-status="done"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Activity Sidebar -->
+        <aside class="activity-sidebar" id="activity-sidebar">
+            <div class="activity-header">
+                <h3 class="activity-title">📜 Activity</h3>
+                <button class="btn btn-ghost btn-icon" id="close-activity">✕</button>
+            </div>
+            <div class="activity-feed" id="activity-feed"></div>
+        </aside>
+    </div>
+</div>
+
+<!-- ==================== TASK MODAL ==================== -->
+<div id="task-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2 class="modal-title" id="task-modal-title">Add Task</h2>
+            <button class="btn btn-ghost btn-icon" data-close-modal="task-modal">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label" for="task-title-input">Title <span class="req">*</span></label>
+                <input type="text" id="task-title-input" class="form-input"
+                    placeholder="What needs to be done?" maxlength="255" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="task-desc-input">Description</label>
+                <textarea id="task-desc-input" class="form-input form-textarea"
+                    placeholder="Optional details…" rows="3" maxlength="1000"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="task-status-input">Status</label>
+                    <select id="task-status-input" class="form-select">
+                        <option value="todo">📋 To Do</option>
+                        <option value="doing">🔄 Doing</option>
+                        <option value="done">✅ Done</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="task-assignee-input">Assign To</label>
+                    <select id="task-assignee-input" class="form-select">
+                        <option value="">— Unassigned —</option>
+                    </select>
+                </div>
+            </div>
+            <p id="task-modal-error" class="error-text hidden"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-danger hidden" id="task-delete-btn">🗑 Delete</button>
+            <div class="modal-right-actions">
+                <button class="btn btn-ghost" data-close-modal="task-modal">Cancel</button>
+                <button class="btn btn-primary" id="task-save-btn">Save Task</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== CREATE BOARD MODAL ==================== -->
+<div id="board-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2 class="modal-title">Create New Board</h2>
+            <button class="btn btn-ghost btn-icon" data-close-modal="board-modal">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label" for="board-name-input">Board Name <span class="req">*</span></label>
+                <input type="text" id="board-name-input" class="form-input"
+                    placeholder="e.g. Product Sprint Q2" maxlength="100" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="board-desc-input">Description</label>
+                <input type="text" id="board-desc-input" class="form-input"
+                    placeholder="Optional description…" maxlength="300" />
+            </div>
+            <p id="board-modal-error" class="error-text hidden"></p>
+        </div>
+        <div class="modal-footer">
+            <div></div>
+            <div class="modal-right-actions">
+                <button class="btn btn-ghost" data-close-modal="board-modal">Cancel</button>
+                <button class="btn btn-primary" id="board-save-btn">Create Board</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Scripts -->
+<script src="/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

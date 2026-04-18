@@ -1,0 +1,18 @@
+# Node.js dependencies — never push these, too large
+node_modules/
+
+# Environment / secrets
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+*.log
+
+# IDE folders
+.vscode/
+.idea/
